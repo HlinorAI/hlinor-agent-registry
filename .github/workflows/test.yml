@@ -106,6 +106,13 @@ jobs:
       - name: Run MCP tools/call conformance suite
         run: python -m pytest tests/test_mcp_conformance.py -q
 
+      - name: Exercise MCP SDK and stdio transport
+        if: matrix.python-version == '3.11'
+        run: |
+          python -m pip install -e ".[mcp]" "mcp==2.4.0"
+          python -c "import mcp"
+          python -m pytest tests/test_mcp_integration.py -q
+
       - name: Run correlation conformance suite
         run: python -m pytest tests/test_observability.py -q
 
@@ -476,6 +483,9 @@ jobs:
           with tarfile.open(sdist, "r:gz") as archive:
               names = archive.getnames()
           expected_suffixes = (
+              "examples/mcp_server.py",
+              "examples/mcp-tools.yaml",
+              "examples/mail-hub/registry.yaml",
               "tests/fixtures/tool-contracts/stable-v1.0.yaml",
               "benchmarks/fixtures/registry.yaml",
               "benchmarks/policy_checker_benchmark.py",
@@ -492,3 +502,9 @@ jobs:
           /tmp/hlinor-wheel-test/bin/python -c \
             "from importlib.metadata import version; import hlinor_registry; "\
             "assert hlinor_registry.__version__ == version('hlinor-registry')"
+
+      - name: Run MCP demo against the installed wheel outside the checkout
+        run: |
+          /tmp/hlinor-wheel-test/bin/python -m pip install "mcp==2.4.0"
+          cd "${RUNNER_TEMP}"
+          /tmp/hlinor-wheel-test/bin/python "${GITHUB_WORKSPACE}/examples/mcp_server.py" --check

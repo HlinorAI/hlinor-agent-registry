@@ -80,3 +80,33 @@ for those boundaries, but not the managed product itself.
 
 - [x] Verify case study, seven synthetic policy cases, full suite, links and sanitized evidence.
 - [ ] Owner review of local branch; publication/merge requires a separate decision.
+
+## 2026-12-22 · DOCS-REFRESH
+
+- [x] Align README, SECURITY.md and runtime binding documentation with
+  v0.11.0. Verified on a9af5e5 with Python 3.14.3. The README CLI example
+  passed 7/7 cases and local links resolved. Full pytest passed 599 tests
+  with 3 optional integrations skipped (AutoGen, CrewAI, LangChain).
+- [x] Documentation pushed and remote verified at 54e2c81 on
+  `codex/registry-refresh-20261222`; no merge.
+
+## MCP-LOCAL
+
+- [x] Expose only bound synchronous Python tools through SDK discovery and
+  invocation. Verify stdio allow/deny, normalized resource enforcement,
+  redacted failures, receipt handling and compatibility without the extra.
+  2026-12-22: Python 3.11 + MCP 2.4.0: 603 passed, 3 skipped, 84.49%
+  coverage. Core without SDK: 599 passed, 4 skipped. Lint and required
+  check inventory passed. Published to codex/registry-refresh-20261222
+  at 2891f9a; no merge or independent review.
+
+## MCP-ONBOARDING
+
+- [x] Make the synthetic example self-testing from a clean wheel installation
+  plus the example files. Verify allow, denial, invalid input, startup errors,
+  resolver failures and SDK-free core. Preserve the existing stdio command.
+  2026-12-22, based on 2891f9a: 610 passed / 3 skipped with Python 3.11
+  and MCP 2.4.0; 603 passed / 4 skipped without MCP. Clean-wheel example
+  passed 4/4 outside the checkout. Wheel and sdist passed twine check.
+  Reviewed for public scope on `codex/registry-refresh-20261222`.
+  Independent review and merge remain separate.

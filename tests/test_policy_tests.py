@@ -345,7 +345,7 @@ def test_policy_checker_rejects_an_invalid_injected_clock(tmp_path: Path) -> Non
     checker = PolicyChecker(
         str(bundle_path),
         # Deliberately naive: the checker must reject a test clock with no zone.
-        clock=lambda: datetime(2026, 7, 27, 12, 0, 0),  # noqa: DTZ001
+        clock=lambda: datetime(2026, 7, 27, 12, 0, 0),
     )
     with pytest.raises(ValueError, match="timezone-aware"):
         checker.evaluate(request)

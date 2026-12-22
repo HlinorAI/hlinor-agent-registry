@@ -96,7 +96,6 @@ path verifies configured key-to-deployment/workload bindings but does not
 provide external workload attestation.
 
 The `rfc8785` dependency is used for this new digest surface because the RFC
-requires real JCS behavior. Existing policy-bundle and `ActionRequest` digest
 requires real JCS behavior. Existing unscoped `ActionRequest` digest bytes are
 intentionally unchanged for compatibility; scoped requests include their
 explicit project/workspace identifiers.

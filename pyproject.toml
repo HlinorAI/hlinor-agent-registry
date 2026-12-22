@@ -71,6 +71,9 @@ all = [
     "pytest-cov>=4.0",
     "types-PyYAML>=6.0",
 ]
+mcp = [
+    "mcp>=2.4,<3",
+]
 autogen = [
     "autogen-core>=0.7,<0.8",
 ]
@@ -87,6 +90,8 @@ python_version = "3.10"
 # Optional and third-party dependencies without bundled type information.
 [[tool.mypy.overrides]]
 module = [
+    "mcp",
+    "mcp.*",
     "yaml",
     "pydantic",
     "crewai",

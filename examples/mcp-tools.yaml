@@ -1,0 +1,28 @@
+schema_version: "1.0"
+type: tool_contract
+id: mcp-demo
+name: MCP demo
+description: Synthetic draft actions.
+version: "1.0.0"
+metadata: {owner: Examples, source: custom-python}
+tools:
+  - id: send_external_email
+    action: send_external_email
+    description: Simulate a protected send.
+    input_schema: &inputs
+      type: object
+      properties:
+        mailbox: {type: integer, minimum: 1}
+        draft: {type: string, pattern: "^[a-z0-9]+$", maxLength: 32}
+      required: [mailbox, draft]
+      additionalProperties: false
+    resource_patterns: ["mailbox/*"]
+    effects: [message_send]
+    annotations: &flags {read_only: false, destructive: false, idempotent: false}
+  - id: update_draft
+    action: update_draft
+    description: Simulate editing a synthetic draft.
+    input_schema: *inputs
+    resource_patterns: ["mailbox/*"]
+    effects: [database_write]
+    annotations: *flags

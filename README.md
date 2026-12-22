@@ -1,7 +1,7 @@
 
 # Hlinor Agent Registry
 
-> **Latest:** [The allow-list entry that denies the call it was written for](https://dev.to/ishvan/the-allow-list-entry-that-denies-the-call-it-was-written-for-3lae) - Dev.to article
+**Check AI agent tool permissions in CI and enforce them before Python tool calls.**
 
 [![PyPI version](https://img.shields.io/pypi/v/hlinor-registry.svg)](https://pypi.org/project/hlinor-registry/)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg)](https://github.com/HlinorAI/hlinor-agent-registry)
@@ -9,13 +9,45 @@
 [![Tests](https://github.com/HlinorAI/hlinor-agent-registry/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/HlinorAI/hlinor-agent-registry/actions/workflows/test.yml)
 [![GitHub stars](https://img.shields.io/github/stars/HlinorAI/hlinor-agent-registry?style=social)](https://github.com/HlinorAI/hlinor-agent-registry)
 
-Open-source registry layer for auditable AI agent systems. Define what your AI agents may do, validate it before execution, and keep the decision auditable — without replacing the framework that runs your agents.
+Can an agent edit a draft in one mailbox, reach another mailbox, or approve its
+own send? Hlinor compiles YAML policies into a local bundle and checks each
+governed action against its resource scope. Test the answers before deployment.
 
-> **In 30 seconds:** one YAML file defines what your agent may do, what is blocked, what needs approval and what it may spend. Decisions are enforced before the side effect runs and logged for audit. `pip install hlinor-registry`
->
-> Website: https://hlinor.com/open-source/agent-registry/
+- **Review permissions** with [Tool Contract drift checks](docs/tool-contracts.md). See [why a bare allow-list entry can deny a scoped call](https://dev.to/ishvan/the-allow-list-entry-that-denies-the-call-it-was-written-for-3lae).
+- **Check arguments before dispatch** with experimental [Python runtime binding](docs/runtime-binding.md). Signed approvals and hash-chained receipts are opt-in.
+- **Serve governed MCP tools** with the [local stdio adapter](docs/mcp-tools-call.md) or validate messages offline with the SDK-free fixture.
 
-Hlinor Agent Registry is a declarative governance layer for agent systems. It turns action boundaries, policies, approvals, and runtime evidence into reviewable YAML contracts that developers and security teams can understand.
+### Try MCP locally (source checkout)
+
+In a fresh Python 3.11+ environment, run these commands from this repository's
+root. The MCP adapter is unreleased; use the checkout, not the PyPI quickstart.
+
+```bash
+python -m pip install -e ".[mcp]"
+python -m examples.mcp_server --check
+```
+
+Expect `4 MCP checks passed`. A real stdio client edits a synthetic draft,
+then verifies that another mailbox, an unapproved send and a forged resource
+are rejected. No credentials, external service or mail account required.
+[Connect your MCP client](docs/mcp-tools-call.md#local-stdio-server).
+
+### Try seven policy cases locally
+
+From the repository root with Hlinor installed, run the synthetic
+[Mail Hub example](docs/case-studies/mail-hub.md). No mailbox credentials are needed.
+
+```bash
+demo_dir=$(mktemp -d) &&
+python3 -m hlinor_registry.cli compile --manifest examples/mail-hub/registry.yaml --output "$demo_dir/bundle.json" &&
+python3 -m hlinor_registry.cli test-policies --bundle "$demo_dir/bundle.json" --tests examples/mail-hub/policy-tests.yaml
+```
+
+Expect `7 passed, 0 failed`. That includes denials for cross-mailbox access,
+missing approval and approval for a different resource. The suite uses
+synthetic signals and sends no mail.
+
+[Project website](https://hlinor.com/open-source/agent-registry/)
 
 This repository is the public OSS core: portable policies, verifiers, local
 reference runtimes, and conformance tests. Hosted multi-tenant control plane,
@@ -700,12 +732,14 @@ reviewable, and portable across the systems that execute your agents.
 ```bash
 pip install hlinor-registry
 ```
-The core package requires Python 3.10 or newer, PyYAML, `jsonschema`, and
+The core package requires Python 3.10 or newer, PyYAML, `jsonschema`, `rfc8785`, and
 `cryptography` for Ed25519 bundle signatures. It does not install LangChain,
 CrewAI, AutoGen, or another agent framework.
 
 ### Optional integrations
-Hlinor is **framework-agnostic**. We provide ready-to-use wrappers for popular agent ecosystems:
+For [MCP over stdio](docs/mcp-tools-call.md), use a separate environment:
+the MCP 2.x adapter is not part of the CrewAI-compatible `all` extra.
+The framework wrappers below can be installed individually.
 
 #### LangChain
 ```bash
@@ -876,7 +910,7 @@ when an input cannot be validated. Add `--format json` for stable CI output.
 - [Process Contracts](docs/process-contracts.md)
 - [Governance coverage](docs/governance-coverage.md)
 - [Adversarial conformance suite](docs/adversarial-conformance.md)
-- [MCP tools/call contract fixture](docs/mcp-tools-call.md)
+- [MCP stdio server and tools/call fixture](docs/mcp-tools-call.md)
 - [Portable correlation hooks](docs/observability-correlation.md)
 - [Signed request-bound approvals](docs/approval-tokens.md)
 - [Trusted runtime binding MVP](docs/runtime-binding.md)

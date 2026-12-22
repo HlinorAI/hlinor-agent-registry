@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added a four-case MCP self-check with a temporary bundle and a separate
+  stdio client, plus a clean-wheel check in CI.
+
+- Optional MCP 2.x stdio server for bound Python tools, synthetic client/server
+  tests, and host-side resource derivation from validated arguments.
+
+### Changed
+
+- Resource resolver exceptions now produce a redacted pre-dispatch denial
+  when a receipt sink is configured.
+
+- Argument validation failures use a generic receipt reason to avoid copying
+  rejected inputs into the audit record.
+
+- Added a runnable seven-case policy example to the README and aligned
+  security documentation with the current 0.11.x controls and limitations.
+
 ## [0.11.0] - 2026-10-01
 
 

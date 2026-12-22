@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 0.10.x | Yes |
-| < 0.10 | No — upgrade |
+| 0.11.x | Yes |
+| < 0.11 | No — upgrade |
 
 Fixes land on the current line only. This project has one maintainer, and a
 backport promise it will not keep is worse than an honest refusal: someone
@@ -25,7 +25,7 @@ publishing details.
 
 Hlinor Agent Registry is an open-source reference implementation of a portable
 policy manifest compiler and fail-closed action gate for AI agents. Version
-0.10.x is the current stable line. Security issues
+0.11.x is the current stable line. Security issues
 include bypasses of strict action enforcement,
 acceptance of unlisted policy sources, signature or trust verification
 bypasses, path-boundary bypasses, and governed integrations executing a tool
@@ -166,9 +166,9 @@ this argument check.
   for evidence claims and failure counts. These gates stop omissions and
   mistakes -- an adapter that forgot to wire approval, an approval replayed
   onto a different request, a stale claim -- and do not stop an adapter that
-  fabricates the signal. Making them resistant to that requires the approval to
-  be independently verifiable, for example a signed token checked against a
-  trust store the way bundles already are, which is not implemented.
+  fabricates the signal. To verify approval, require a detached token at the
+  application boundary and use the experimental [BoundTool path](docs/runtime-binding.md).
+  Keep raw approval signals out of untrusted inputs.
 - Freshness is bounded on both sides. A signal timestamp more than 30 seconds
   ahead of the checker's clock is refused rather than treated as very fresh;
   the allowance exists because machines disagree by seconds, not because a
@@ -184,17 +184,17 @@ this argument check.
 - The experimental `SQLiteCircuitBreaker` is a separate runtime control that
   records failures outside caller-provided signals and persists open state
   across workers and restarts. It currently covers repeated tool exceptions;
-  returned error values, cost/rate/concurrency budgets, fan-out limits, and a
-  propagated global kill switch still require adapter or control-plane work.
+  adapters must classify returned error values. Separate opt-in controls
+  cover shared rate and concurrency limits, kill-switch checks and delegation
+  fan-out. A declared spending budget alone does not enforce a cost limit.
 - **The binding MVP does not attest deployment provenance.** It compares the
   reviewed and observed Tool Contract digests, retains the exact callable
   references supplied by the caller, validates normalized arguments, and
   avoids late name lookup. The caller must export the observed contract from
   those exact runtime objects. A compromised process can still lie about its
-  observed contract, and the MVP does not verify an OCI image, wheel
-  provenance, signed approval, or independently authenticated execution
-  receipt. Those remain later [RFC 0001](docs/rfcs/0001-trusted-tool-contract-runtime-binding.md)
-  stages.
+  observed contract. The MVP cannot attest OCI image or wheel provenance.
+  See [RFC 0001](docs/rfcs/0001-trusted-tool-contract-runtime-binding.md)
+  for the broader trust model.
 - Signed approval tokens are verified by the experimental `BoundTool` path and
   are bound to agent, action, tool, resource, normalized arguments, session and
   tenant. `InMemoryReplayGuard` is only suitable for tests and one-process

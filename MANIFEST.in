@@ -1,2 +1,4 @@
 recursive-include tests/fixtures *.yaml
 recursive-include benchmarks *.py *.yaml
+include examples/mcp_server.py examples/mcp-tools.yaml
+recursive-include examples/mail-hub *.yaml

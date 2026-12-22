@@ -1,6 +1,6 @@
 # Integration Compatibility
 
-Hlinor integrations share one invocation contract:
+Hlinor's in-process execution wrappers share one invocation contract:
 
 1. Build one immutable `ActionRequest`.
 2. Reload the persistent checker only when its bundle changes.
@@ -13,6 +13,7 @@ Hlinor integrations share one invocation contract:
 
 | Integration | Tested version | Python in CI | Contract |
 | --- | --- | --- | --- |
+| [MCP stdio](mcp-tools-call.md) | Python SDK 2.4.0 | 3.11 | Bound synchronous tools, discovery, calls and protocol errors |
 | LangChain Core | 1.4.9 | 3.11 | `BaseTool`, sync/async, args schema, metadata, callbacks, Tool Contract export |
 | CrewAI | 1.15.6 | 3.11 | `BaseTool`, sync/async, Pydantic lifecycle, args schema, Tool Contract export |
 | Microsoft AutoGen Core | 0.7.5 | 3.11 | Public `BaseTool` execution wrapper and Tool Contract export |
@@ -26,7 +27,12 @@ compatibility does not drift when new framework releases appear.
 
 ## Shared adapter options
 
-Every adapter supports:
+The MCP adapter uses `create_mcp_server` with a fixed agent, checker and
+resource resolvers. It supports decision and receipt sinks, but no request
+factory. A denied call returns a tool error instead of raising across stdio.
+Use a separate environment from CrewAI (MCP 1.x).
+
+The in-process execution wrappers support:
 
 - `checker`: inject a configured `PolicyChecker`, including production trust
   store and issuer requirements;

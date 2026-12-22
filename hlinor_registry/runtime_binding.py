@@ -292,6 +292,7 @@ class BoundTool:
         bundle_path: str = "",
         actor_id: str | None = None,
         resource: str | None = None,
+        resource_from_arguments: Callable[[Mapping[str, Any]], str] | None = None,
         signals: Mapping[str, Any] | None = None,
         decision_sink: DecisionSink | None = None,
         receipt_sink: ReceiptSink | None = None,
@@ -441,6 +442,32 @@ class BoundTool:
 
         try:
             normalized = self.normalize_arguments(*args, **dict(kwargs or {}))
+            if resource_from_arguments is not None:
+                if resource is not None:
+                    raise RuntimeBindingError(
+                        "RESOURCE_CONFLICT", "Multiple resource sources"
+                    )
+                try:
+                    derived = resource_from_arguments(
+                        cast(Mapping[str, Any], _freeze(normalized))
+                    )
+                except Exception as exc:
+                    raise RuntimeBindingError(
+                        "RESOURCE_RESOLUTION_FAILED", "Resource resolver failed"
+                    ) from exc
+                if (
+                    type(derived) is not str
+                    or not derived.strip()
+                    or derived != derived.strip()
+                ):
+                    raise RuntimeBindingError(
+                        "RESOURCE_INVALID", "Invalid derived resource"
+                    )
+                resource = derived
+                if failure_fingerprint is None:
+                    effective_failure_fingerprint = (
+                        f"{agent_id}:{self.tool_id}:{resource}"
+                    )
             self._validate_resource(resource)
             arguments_digest = compute_arguments_digest(normalized)
 
@@ -764,7 +791,9 @@ class BoundTool:
                     authorization_result=result,
                     side_effect_state="blocked_before_side_effect",
                     phase="pre_dispatch",
-                    reason=str(exc),
+                    reason="invalid arguments"
+                    if isinstance(exc, ArgumentValidationError)
+                    else str(exc),
                     error_code=exc.code,
                 )
             raise
