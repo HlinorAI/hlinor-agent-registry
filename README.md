@@ -20,7 +20,8 @@ governed action against its resource scope. Test the answers before deployment.
 ### Try MCP locally (source checkout)
 
 In a fresh Python 3.11+ environment, run these commands from this repository's
-root. The MCP adapter is unreleased; use the checkout, not the PyPI quickstart.
+root. The adapter ships in the `mcp` extra starting with 0.12.0. The demo
+script and synthetic policies are in the checkout and source archive.
 
 ```bash
 python -m pip install -e ".[mcp]"
@@ -737,8 +738,13 @@ The core package requires Python 3.10 or newer, PyYAML, `jsonschema`, `rfc8785`,
 CrewAI, AutoGen, or another agent framework.
 
 ### Optional integrations
-For [MCP over stdio](docs/mcp-tools-call.md), use a separate environment:
+For [MCP over stdio](docs/mcp-tools-call.md), use Python 3.11+ in a separate environment:
 the MCP 2.x adapter is not part of the CrewAI-compatible `all` extra.
+
+```bash
+python -m pip install "hlinor-registry[mcp]>=0.12.0"
+```
+
 The framework wrappers below can be installed individually.
 
 #### LangChain

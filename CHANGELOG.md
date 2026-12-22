@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
+Install the optional stdio adapter with `pip install "hlinor-registry[mcp]==0.12.0"`
+on Python 3.11+ in a separate environment from CrewAI. The core package
+continues to support Python 3.10 without an MCP dependency.
+
 ### Added
 
 - Added a four-case MCP self-check with a temporary bundle and a separate
@@ -24,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rejected inputs into the audit record.
 
 - Added a runnable seven-case policy example to the README and aligned
-  security documentation with the current 0.11.x controls and limitations.
+  security documentation with the current controls and limitations.
 
 ## [0.11.0] - 2026-10-01
 

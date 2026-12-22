@@ -109,4 +109,13 @@ for those boundaries, but not the managed product itself.
   and MCP 2.4.0; 603 passed / 4 skipped without MCP. Clean-wheel example
   passed 4/4 outside the checkout. Wheel and sdist passed twine check.
   Reviewed for public scope on `codex/registry-refresh-20261222`.
-  Independent review and merge remain separate.
+  Merged via PR #39 at 427c4f9 after removing two stale Ruff suppressions
+  in 981e702. GitHub Actions passed 9/9 on PR run 51076982637 and 9/9
+  on main run 51077291812. No independent review or package release.
+
+## RELEASE-0.12.0
+
+- [-] Release the optional MCP adapter from reviewed main via the protected
+  tag workflow. Verify PyPI hashes, provenance, CLI and MCP in clean environments.
+  Preflight: lint passed, 610 tests passed with 3 optional skips, 84.53%
+  coverage. Wheel and sdist validated. Clean wheel: 5/5 CLI and 4/4 MCP cases.
