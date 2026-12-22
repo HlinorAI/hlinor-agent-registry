@@ -1,4 +1,51 @@
-# MCP `tools/call` contract fixture
+# Governed MCP tools
+
+## Local stdio server
+
+Use a dedicated Python 3.11+ environment in this checkout. The optional
+`mcp` extra uses the official [Python SDK](https://github.com/modelcontextprotocol/python-sdk)
+2.x (tested with 2.4.0). Install it separately: CrewAI in the existing
+`all` extra requires MCP 1.x. Core policy checks need neither SDK.
+
+```bash
+python -m pip install -e ".[mcp]"
+python -m hlinor_registry.cli compile --manifest examples/mail-hub/registry.yaml --output bundle.json
+python -m examples.mcp_server bundle.json
+```
+
+The last command waits for an MCP client. For a stdio client, use the
+environment's absolute Python executable, arguments
+`["-m", "examples.mcp_server", "/absolute/path/to/bundle.json"]` and the
+checkout root as the working directory. Reserve stdout for protocol frames.
+To exercise the client and server together, install `.[dev,mcp]` and run
+`python -m pytest -q tests/test_mcp_integration.py`.
+
+| Tool | Arguments | Expected outcome |
+| --- | --- | --- |
+| `update_draft` | `{"mailbox":1,"draft":"abc"}` | Echo the synthetic draft as JSON text |
+| `update_draft` | `{"mailbox":2,"draft":"abc"}` | `POLICY_DENIED` |
+| `send_external_email` | `{"mailbox":1,"draft":"abc"}` | `POLICY_DENIED` (approval missing) |
+
+No example reads mail or sends anything. To integrate your tools, follow
+[the server example](../examples/mcp_server.py). Pass the separately reviewed
+contract, a descriptor exported from the actual targets, and those same
+callables to `create_mcp_server`. The host is trusted to supply the correct
+targets, policy bundle, agent identity and pure resource resolvers. Contract
+comparison cannot attest the code behind a callable.
+
+- `tools/list` shows the bound catalog, not a promise of authorization.
+  Use short synchronous tools, closed inline object schemas (Draft 2020-12)
+  and text or JSON-compatible results. Calls run on the server event loop.
+- `tools/call` validates arguments, derives each scoped resource from immutable
+  normalized inputs, then checks the contract and policy before dispatch.
+  Client metadata cannot set identity, policy signals or approvals. Actions
+  requiring approval stay blocked. This is not a remote authenticated gateway.
+- Supply `decision_sink` and `receipt_sink` for host-side evidence. The demo
+  does not persist it. Return only client-safe results. A generic
+  `TOOL_CALL_FAILED` or lost connection can occur **after** dispatch;
+  reconcile the effect before retrying.
+
+## Offline fixture
 
 The public repository contains a narrow, protocol-neutral fixture for wiring a
 governed Tool Contract to an MCP `tools/call` boundary:
@@ -35,6 +82,6 @@ in the JSON-RPC `error` response. Failures produced by the tool itself belong
 inside a valid `result` with `isError: true`, so the caller can distinguish a
 transport/protocol problem from an execution outcome.
 
-This is a local contract and conformance fixture. It does not implement MCP
+The offline fixture alone does not implement MCP
 transport, tool discovery, authentication, authorization, hosted routing,
 external workload attestation, or independent audit collection.

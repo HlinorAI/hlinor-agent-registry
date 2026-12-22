@@ -73,6 +73,10 @@ The authoritative OSS/commercial split is documented in
   shape, argument schema, response correlation, and the separation between
   tool errors and JSON-RPC protocol errors without implementing transport or
   a server.
+- The optional local [MCP stdio adapter](docs/mcp-tools-call.md) uses the
+  official Python SDK for transport and discovery, and the existing bound
+  registry for authorization and dispatch. It is separate from CrewAI's
+  MCP 1.x environment. Hosted gateways remain outside the OSS boundary.
 - Portable correlation hooks carry validated trace/span/run/parent metadata
   through adapter invocation context and execution receipts without adding an
   OpenTelemetry SDK, exporter, collector, or hosted telemetry store.

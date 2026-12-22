@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Optional MCP 2.x stdio server for bound Python tools, synthetic client/server
+  tests, and host-side resource derivation from validated arguments.
+
 ### Changed
+
+- Argument validation failures use a generic receipt reason to avoid copying
+  rejected inputs into the audit record.
 
 - Added a runnable seven-case policy example to the README and aligned
   security documentation with the current 0.11.x controls and limitations.

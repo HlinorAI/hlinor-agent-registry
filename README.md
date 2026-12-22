@@ -15,7 +15,7 @@ governed action against its resource scope. Test the answers before deployment.
 
 - **Review permissions** with [Tool Contract drift checks](docs/tool-contracts.md). See [why a bare allow-list entry can deny a scoped call](https://dev.to/ishvan/the-allow-list-entry-that-denies-the-call-it-was-written-for-3lae).
 - **Check arguments before dispatch** with experimental [Python runtime binding](docs/runtime-binding.md). Signed approvals and hash-chained receipts are opt-in.
-- **Check MCP messages** with the [local tools/call fixture](docs/mcp-tools-call.md). It validates examples offline and does not intercept network traffic.
+- **Serve governed MCP tools** with the [local stdio adapter](docs/mcp-tools-call.md) or validate messages offline with the SDK-free fixture.
 
 ### Try seven policy cases locally
 
@@ -893,7 +893,7 @@ when an input cannot be validated. Add `--format json` for stable CI output.
 - [Process Contracts](docs/process-contracts.md)
 - [Governance coverage](docs/governance-coverage.md)
 - [Adversarial conformance suite](docs/adversarial-conformance.md)
-- [MCP tools/call contract fixture](docs/mcp-tools-call.md)
+- [MCP stdio server and tools/call fixture](docs/mcp-tools-call.md)
 - [Portable correlation hooks](docs/observability-correlation.md)
 - [Signed request-bound approvals](docs/approval-tokens.md)
 - [Trusted runtime binding MVP](docs/runtime-binding.md)

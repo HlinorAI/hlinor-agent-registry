@@ -106,6 +106,13 @@ jobs:
       - name: Run MCP tools/call conformance suite
         run: python -m pytest tests/test_mcp_conformance.py -q
 
+      - name: Exercise MCP SDK and stdio transport
+        if: matrix.python-version == '3.11'
+        run: |
+          python -m pip install -e ".[mcp]" "mcp==2.4.0"
+          python -c "import mcp"
+          python -m pytest tests/test_mcp_integration.py -q
+
       - name: Run correlation conformance suite
         run: python -m pytest tests/test_observability.py -q
 

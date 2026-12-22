@@ -87,4 +87,14 @@ for those boundaries, but not the managed product itself.
   v0.11.0. Verified on a9af5e5 with Python 3.14.3. The README CLI example
   passed 7/7 cases and local links resolved. Full pytest passed 599 tests
   with 3 optional integrations skipped (AutoGen, CrewAI, LangChain).
-- [ ] Review the local documentation diff before publication.
+- [x] Documentation pushed and remote verified at 54e2c81 on
+  `codex/registry-refresh-20261222`; no merge.
+
+## MCP-LOCAL
+
+- [x] Expose only bound synchronous Python tools through SDK discovery and
+  invocation. Verify stdio allow/deny, normalized resource enforcement,
+  redacted failures, receipt handling and compatibility without the extra.
+  2026-12-22: Python 3.11 + MCP 2.4.0: 603 passed, 3 skipped, 84.49%
+  coverage. Core without SDK: 599 passed, 4 skipped. Lint and required
+  check inventory passed. MCP changes local only; no independent review.
