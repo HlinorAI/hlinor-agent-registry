@@ -203,6 +203,45 @@ def test_invalid_arguments_are_rejected_before_policy_evaluation_or_dispatch() -
     assert checker.requests == []
 
 
+@pytest.mark.parametrize(
+    ("resource", "derived", "code"),
+    [
+        ("record/1", "record/2", "RESOURCE_CONFLICT"),
+        (None, " ", "RESOURCE_INVALID"),
+        (None, "customer/1", "RESOURCE_OUT_OF_SCOPE"),
+        (None, None, "RESOURCE_RESOLUTION_FAILED"),
+    ],
+)
+def test_resource_failure_records_denial_before_dispatch(resource, derived, code):
+    checker = Checker()
+    receipts = []
+
+    def resolve(args):
+        assert args["limit"] == 10
+        if derived is None:
+            raise ValueError("private resolver detail")
+        return derived
+
+    def target(record_id, limit=10):
+        pytest.fail("unexpected dispatch")
+
+    bound = bind_tool(contract(), contract(), tool_id="records.read", target=target)
+    with pytest.raises(RuntimeBindingError, match=code):
+        bound.invoke(
+            checker,
+            agent_id="reader",
+            resource=resource,
+            resource_from_arguments=resolve,
+            kwargs={"record_id": "1"},
+            receipt_sink=receipts,
+        )
+    assert not checker.requests
+    assert len(receipts) == 1
+    assert receipts[0]["error_code"] == code
+    assert receipts[0]["side_effect_state"] == "blocked_before_side_effect"
+    assert "private resolver detail" not in repr(receipts)
+
+
 def test_resource_drift_is_rejected_before_policy_evaluation() -> None:
     bound = bind_tool(
         contract(),

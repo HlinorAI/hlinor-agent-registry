@@ -447,9 +447,14 @@ class BoundTool:
                     raise RuntimeBindingError(
                         "RESOURCE_CONFLICT", "Multiple resource sources"
                     )
-                derived = resource_from_arguments(
-                    cast(Mapping[str, Any], _freeze(normalized))
-                )
+                try:
+                    derived = resource_from_arguments(
+                        cast(Mapping[str, Any], _freeze(normalized))
+                    )
+                except Exception as exc:
+                    raise RuntimeBindingError(
+                        "RESOURCE_RESOLUTION_FAILED", "Resource resolver failed"
+                    ) from exc
                 if (
                     type(derived) is not str
                     or not derived.strip()

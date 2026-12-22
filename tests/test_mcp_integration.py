@@ -31,6 +31,21 @@ def bundle(tmp_path):
     return path
 
 
+@pytest.mark.parametrize(
+    "args", [[], ["missing-bundle.json"], ["--check", "bundle.json"]]
+)
+def test_demo_usage_errors(args, capsys, tmp_path, monkeypatch):
+    from examples.mcp_server import main as demo
+
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as exc:
+        demo(args)
+    assert exc.value.code == 2
+    output = capsys.readouterr()
+    assert not output.out
+    assert "usage:" in output.err and "Traceback" not in output.err
+
+
 def test_stdio(bundle):
     async def run():
         process = mcp.StdioServerParameters(

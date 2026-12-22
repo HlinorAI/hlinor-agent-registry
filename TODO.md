@@ -97,4 +97,16 @@ for those boundaries, but not the managed product itself.
   redacted failures, receipt handling and compatibility without the extra.
   2026-12-22: Python 3.11 + MCP 2.4.0: 603 passed, 3 skipped, 84.49%
   coverage. Core without SDK: 599 passed, 4 skipped. Lint and required
-  check inventory passed. MCP changes local only; no independent review.
+  check inventory passed. Published to codex/registry-refresh-20261222
+  at 2891f9a; no merge or independent review.
+
+## MCP-ONBOARDING
+
+- [x] Make the synthetic example self-testing from a clean wheel installation
+  plus the example files. Verify allow, denial, invalid input, startup errors,
+  resolver failures and SDK-free core. Preserve the existing stdio command.
+  2026-12-22, based on 2891f9a: 610 passed / 3 skipped with Python 3.11
+  and MCP 2.4.0; 603 passed / 4 skipped without MCP. Clean-wheel example
+  passed 4/4 outside the checkout. Wheel and sdist passed twine check.
+  Reviewed for public scope on `codex/registry-refresh-20261222`.
+  Independent review and merge remain separate.

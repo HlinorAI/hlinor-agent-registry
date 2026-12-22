@@ -77,6 +77,8 @@ The authoritative OSS/commercial split is documented in
   official Python SDK for transport and discovery, and the existing bound
   registry for authorization and dispatch. It is separate from CrewAI's
   MCP 1.x environment. Hosted gateways remain outside the OSS boundary.
+  Run `python -m examples.mcp_server --check` with the MCP extra to verify
+  discovery and four synthetic calls without an external client or mailbox.
 - Portable correlation hooks carry validated trace/span/run/parent metadata
   through adapter invocation context and execution receipts without adding an
   OpenTelemetry SDK, exporter, collector, or hosted telemetry store.

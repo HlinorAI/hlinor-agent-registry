@@ -7,8 +7,20 @@ Use a dedicated Python 3.11+ environment in this checkout. The optional
 2.x (tested with 2.4.0). Install it separately: CrewAI in the existing
 `all` extra requires MCP 1.x. Core policy checks need neither SDK.
 
+To test discovery and invocation without configuring a client:
+
 ```bash
 python -m pip install -e ".[mcp]"
+python -m examples.mcp_server --check
+```
+
+The check compiles the bundled policy into a temporary directory, starts
+a separate server process, and exits after four checks. Expect
+`4 MCP checks passed` and exit code 0. No bundle is left in the checkout.
+
+To keep a bundle for your own client, choose an unused output path:
+
+```bash
 python -m hlinor_registry.cli compile --manifest examples/mail-hub/registry.yaml --output bundle.json
 python -m examples.mcp_server bundle.json
 ```
@@ -16,7 +28,22 @@ python -m examples.mcp_server bundle.json
 The last command waits for an MCP client. For a stdio client, use the
 environment's absolute Python executable, arguments
 `["-m", "examples.mcp_server", "/absolute/path/to/bundle.json"]` and the
-checkout root as the working directory. Reserve stdout for protocol frames.
+checkout root as the working directory. Alternatively, use absolute paths
+to the script and bundle as shown below. Replace all paths with your own;
+do not include `--check` when connecting a client.
+
+```json
+{
+  "mcpServers": {
+    "hlinor-demo": {
+      "command": "/absolute/path/to/venv/bin/python",
+      "args": ["/absolute/path/to/examples/mcp_server.py", "/absolute/path/to/bundle.json"]
+    }
+  }
+}
+```
+
+Reserve stdout for protocol frames.
 To exercise the client and server together, install `.[dev,mcp]` and run
 `python -m pytest -q tests/test_mcp_integration.py`.
 
@@ -25,6 +52,7 @@ To exercise the client and server together, install `.[dev,mcp]` and run
 | `update_draft` | `{"mailbox":1,"draft":"abc"}` | Echo the synthetic draft as JSON text |
 | `update_draft` | `{"mailbox":2,"draft":"abc"}` | `POLICY_DENIED` |
 | `send_external_email` | `{"mailbox":1,"draft":"abc"}` | `POLICY_DENIED` (approval missing) |
+| `update_draft` | `{"mailbox":1,"draft":"abc","resource":"mailbox/1"}` | `INVALID_ARGUMENTS` |
 
 No example reads mail or sends anything. To integrate your tools, follow
 [the server example](../examples/mcp_server.py). Pass the separately reviewed
