@@ -732,7 +732,7 @@ def test_signature_envelope_validation_rejects_malformed_fields(
         verify_bundle_signature(
             original,
             trusted_keys={"prod-key-2026": trusted_key},
-            current_time=datetime(2026, 7, 26),  # noqa: DTZ001
+            current_time=datetime(2026, 7, 26),
         )
 
 
