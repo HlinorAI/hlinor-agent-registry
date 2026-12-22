@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Added a runnable seven-case policy example to the README and aligned
+  security documentation with the current 0.11.x controls and limitations.
+
 ## [0.11.0] - 2026-10-01
 
 

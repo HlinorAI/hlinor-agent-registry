@@ -80,3 +80,11 @@ for those boundaries, but not the managed product itself.
 
 - [x] Verify case study, seven synthetic policy cases, full suite, links and sanitized evidence.
 - [ ] Owner review of local branch; publication/merge requires a separate decision.
+
+## 2026-12-22 · DOCS-REFRESH
+
+- [x] Align README, SECURITY.md and runtime binding documentation with
+  v0.11.0. Verified on a9af5e5 with Python 3.14.3. The README CLI example
+  passed 7/7 cases and local links resolved. Full pytest passed 599 tests
+  with 3 optional integrations skipped (AutoGen, CrewAI, LangChain).
+- [ ] Review the local documentation diff before publication.

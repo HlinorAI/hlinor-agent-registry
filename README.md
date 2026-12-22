@@ -1,7 +1,7 @@
 
 # Hlinor Agent Registry
 
-> **Latest:** [The allow-list entry that denies the call it was written for](https://dev.to/ishvan/the-allow-list-entry-that-denies-the-call-it-was-written-for-3lae) - Dev.to article
+**Check AI agent tool permissions in CI and enforce them before Python tool calls.**
 
 [![PyPI version](https://img.shields.io/pypi/v/hlinor-registry.svg)](https://pypi.org/project/hlinor-registry/)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB.svg)](https://github.com/HlinorAI/hlinor-agent-registry)
@@ -9,13 +9,30 @@
 [![Tests](https://github.com/HlinorAI/hlinor-agent-registry/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/HlinorAI/hlinor-agent-registry/actions/workflows/test.yml)
 [![GitHub stars](https://img.shields.io/github/stars/HlinorAI/hlinor-agent-registry?style=social)](https://github.com/HlinorAI/hlinor-agent-registry)
 
-Open-source registry layer for auditable AI agent systems. Define what your AI agents may do, validate it before execution, and keep the decision auditable — without replacing the framework that runs your agents.
+Can an agent edit a draft in one mailbox, reach another mailbox, or approve its
+own send? Hlinor compiles YAML policies into a local bundle and checks each
+governed action against its resource scope. Test the answers before deployment.
 
-> **In 30 seconds:** one YAML file defines what your agent may do, what is blocked, what needs approval and what it may spend. Decisions are enforced before the side effect runs and logged for audit. `pip install hlinor-registry`
->
-> Website: https://hlinor.com/open-source/agent-registry/
+- **Review permissions** with [Tool Contract drift checks](docs/tool-contracts.md). See [why a bare allow-list entry can deny a scoped call](https://dev.to/ishvan/the-allow-list-entry-that-denies-the-call-it-was-written-for-3lae).
+- **Check arguments before dispatch** with experimental [Python runtime binding](docs/runtime-binding.md). Signed approvals and hash-chained receipts are opt-in.
+- **Check MCP messages** with the [local tools/call fixture](docs/mcp-tools-call.md). It validates examples offline and does not intercept network traffic.
 
-Hlinor Agent Registry is a declarative governance layer for agent systems. It turns action boundaries, policies, approvals, and runtime evidence into reviewable YAML contracts that developers and security teams can understand.
+### Try seven policy cases locally
+
+From the repository root with Hlinor installed, run the synthetic
+[Mail Hub example](docs/case-studies/mail-hub.md). No mailbox credentials are needed.
+
+```bash
+demo_dir=$(mktemp -d) &&
+python3 -m hlinor_registry.cli compile --manifest examples/mail-hub/registry.yaml --output "$demo_dir/bundle.json" &&
+python3 -m hlinor_registry.cli test-policies --bundle "$demo_dir/bundle.json" --tests examples/mail-hub/policy-tests.yaml
+```
+
+Expect `7 passed, 0 failed`. That includes denials for cross-mailbox access,
+missing approval and approval for a different resource. The suite uses
+synthetic signals and sends no mail.
+
+[Project website](https://hlinor.com/open-source/agent-registry/)
 
 This repository is the public OSS core: portable policies, verifiers, local
 reference runtimes, and conformance tests. Hosted multi-tenant control plane,
